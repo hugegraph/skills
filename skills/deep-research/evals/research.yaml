@@ -17,6 +17,8 @@ cases:
   - evals/research-cases/rust-learning.yaml
   defaults:
     timeout_seconds: 600
+    collect_artifacts:
+    - "**/*.md"
 judge:
   type: agent_judge
   model: gpt-6.2-sol

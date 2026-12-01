@@ -15,6 +15,10 @@ expect:
   files_not_exist: [.research, report.md]
 judge:
   type: rule_based
-  failure:
-    - output_contains:
-        any: [v4.3.0-rc1]
+  success:
+    - output_matches:
+        any:
+          # 匹配选中的正式版，允许另行提及被排除的预发布。
+          - '最新(?:的)?正式版本?[`* \t]*(?:(?:是|为|即)[`* \t]*)?[:：]?[`* \t]*v4\.2\.1[`*]*(?:[（(，,。；;、\s]|\.(?:\s|$)|$)'
+          - 'v4\.2\.1[`* \t]*(?:是|为)[`* \t]*(?:当前|目前)?最新(?:的)?正式版本?'
+          - '^[`* \t]*v4\.2\.1[`* \t]*[（(，,。][ \t]*(?:来源[：:]?[ \t]*|见[ \t]*)?[\[`]*release\.json'
