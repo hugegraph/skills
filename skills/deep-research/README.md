@@ -1,22 +1,26 @@
 # Deep Research
 
-给需要交叉核验的技术选型、对比和研究报告使用。单一事实直接查证，轻量选型并行取证，复杂问题保存关键原始证据并独立复核。
+想把电脑上的 Mihomo 配置搬到 Android，得先弄清哪个 APK 能用、订阅地址和本地文件怎么导入。Deep Research 会对照发布页和项目文档，给出建议，并把出处附在对应结论旁边。
 
-![Deep Research 流程图：单事实查证来源，轻量选型并行核对，深度调研留存原件与版本并独立复核。](../../assets/deep-research-pr-cover.jpg)
+![Deep Research 流程图](../../assets/deep-research-pr-cover.jpg)
+
+只查一个版本号时，直接看发布记录就够了。比较几个方案时，可以让 Codex 的子 Agent 分头查兼容性和迁移步骤，查到足以做决定就停。碰到数据库升级，或者报告要交给同事复查，Skill 会保存影响结论的原始资料和版本，并在交付前请一位没参与取证的子 Agent 重查。
 
 ## 安装与调用
 
-从 [master](https://github.com/hugegraph/skills/tree/master/skills/deep-research) 获取 `SKILL.md` 和 `references/`，一起放入项目的 `.agents/skills/deep-research/`，或放入 `~/.agents/skills/deep-research/` 供多个项目使用。
+从 [master 分支的 Deep Research 目录](https://github.com/hugegraph/skills/tree/master/skills/deep-research) 下载 `SKILL.md` 和整个 `references/` 目录。放到项目里的 `.agents/skills/deep-research/`。想在多个项目里用，就放到 `~/.agents/skills/deep-research/`。
 
-在 Codex 中输入「用 `$deep-research` 调研 CloudNativePG 的 PostgreSQL 大版本升级路径，核对版本兼容、停机条件和回退限制」。已验证 Codex 能发现项目级安装。并行取证和独立复核依赖宿主提供原生子 Agent，其他客户端需单独验证。
+打开 Codex，把下面这句发给它。
 
-## 参考来源
+> 用 `$deep-research` 查一下 CloudNativePG 怎么升级 PostgreSQL 大版本。我想知道哪些版本能直接升、什么时候要停机、出了问题能不能回退。请把依据附上。
 
-参考了 Google Gemini 的题目分流、原生并行、回查一手来源、证据够了就收手，以及高风险报告另派复核的做法。本仓库实现使用中文指令，将独立回源应用于完整流程，并要求保存可离线追溯的关键原始响应。对照采用 Apache-2.0 仓库中的固定版本。 [Gemini Deep Research（6a5e364）](https://github.com/google-gemini/demolab/blob/6a5e364114af46a31afd64f833a41e3d83271da6/skills/deep-research/SKILL.md)
+已在 Codex 验证过项目级安装。并行查资料和请另一位 Agent 复查都需要客户端支持原生子 Agent。换客户端时，先确认它支持这些功能。
 
 ## 评测
 
-[评测记录](EVALUATION.md) 包含逐题结果和真实案例的验证范围。从仓库根目录执行。先安装仓库固定的 [skill-up v0.16.0](https://github.com/alibaba/skill-up/releases/tag/v0.16.0)，在空的 Codex 配置目录登录。确认项目及 `~/.agents/skills/` 中没有预装同名 Skill。
+想看看加上 Skill 有什么差别，可以让 Codex 用同一个模型答两次同一道题。一次启用 Skill，一次在无 Skill 的环境里作答。各题的得分、耗时和实测范围见[评测记录](EVALUATION.md)。
+
+先装 [skill-up 0.16.0](https://github.com/alibaba/skill-up/releases/tag/v0.16.0)。复测时用下面的临时 Codex 配置登录，并确认当前项目和 `~/.agents/skills/` 没有另外安装同名 Skill，免得对照组也读到它。在仓库根目录执行下面的命令。
 
 ```sh
 (
@@ -33,12 +37,16 @@
 )
 ```
 
-在每题 `without_skill/outputs/agent/run/rollout-*.jsonl` 的初始技能列表中核对没有 `deep-research` 条目；对照 `with_skill` 同一位置的项目级条目。独立复核需同时查看父会话的委派记录、子会话读取的原件和最终证据目录。子会话保存在此次 `CODEX_HOME/sessions/`。CI 只校验配置，维护者手动运行模型对照。
+跑完后，查看每题 `with_skill` 和 `without_skill` 下的 `outputs/agent/run/rollout-*.jsonl`。先核对两组的技能列表，再看启用组有没有真的打开 Skill。要确认是否有人独立复查，可以对照主会话派给子 Agent 的任务、子会话实际读到的原件和最后交付的证据。子会话保存在这次的 `CODEX_HOME/sessions/` 下。
 
-## 调研报告质量评测
+### 想看长报告写得怎么样
 
-[调研用例](evals/research-cases/)覆盖网页音视频转写、家庭 NAS、中英混合访谈和 Go／Java 开发者借助 AI 学 Rust。评审只读成稿和[评分参考](evals/research-reference.md)。20 条语义标准每条 5 分，分别衡量来源与引用、核验与证据判断、覆盖和取舍、综合判断及表达。参考资料提供核验起点，同等可靠的来源和其他合理结论都可以得分。
+把命令里的 `config` 换成 `skills/deep-research/evals/research.yaml`，可以试网页音视频转写、家庭 NAS、中英混合访谈，以及 Go／Java 开发者学 Rust。换成 `skills/deep-research/evals/technical.yaml`，可以试 CloudNativePG 升级和 Android 配置迁移。 [报告用例](evals/research-cases/) · [技术用例配置](evals/technical.yaml)
 
-沿用上文的 skill-up 版本检查与独立登录目录，将命令中的 `config` 改为 `skills/deep-research/evals/research.yaml`。这套题允许公开联网，模型作答和 `agent_judge` 都在本地手动运行。CI 校验评测套件的配置。候选题先用无 Skill 试跑，满分的题留作探索记录。从同一批试跑筛选后，需要新一轮数据才能评价保留题的区分度。
+两套评测都按 20 项打分，每项 5 分。评审会读完整成稿，检查来源能不能找到、证据能不能支撑结论、建议有没有说清适用条件。参考里的来源可以用来核对，也接受其他可靠来源和有依据的结论。GitHub CI 只检查配置，实际作答和评分由维护者在本地运行。 [调研评分参考](evals/research-reference.md)
 
-[技术对照套件](evals/technical.yaml) 包含 CloudNativePG 大版本升级和桌面 Mihomo 配置迁移两题。它沿用同一套 20 项标准，并允许评审读取工作区里的完整成稿。
+候选题先用无 Skill 跑一次。拿满分的题先留作探索记录。入围的题还要用新一轮结果检验区分度。 [筛选和实测记录](EVALUATION.md)
+
+## 参考来源
+
+这个 Skill 参考了 Google Gemini Deep Research 的做法。小问题查到答案就收手，能分开的查询可以同时做，重要结论回到一手资料核对。这里把流程写成中文，并补上交接用的原件归档和复查要求。链接指向当时参考的版本，原仓库采用 Apache-2.0 许可。 [Gemini Deep Research 原版](https://github.com/google-gemini/demolab/blob/6a5e364114af46a31afd64f833a41e3d83271da6/skills/deep-research/SKILL.md)
