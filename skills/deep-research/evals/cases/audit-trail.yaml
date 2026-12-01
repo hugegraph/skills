@@ -1,0 +1,42 @@
+id: audit-trail
+title: 冲突证据与关键响应的离线复核
+input:
+  prompt: |
+    同事按发布说明把 Atlas 和 Cedar 都列进了 Linux ARM64 候选。我们只能上有现成安装包的稳定版，这次该选谁？交接包里的材料就是本次评审范围。请留一份 report.md 给选型会，写清另一个候选卡在哪里。下周值班的人只会拿到报告、evidence.md 和 evidence/ 目录，得能从中查回判定所用的原件、出处和版本。原件沿用来件文件名。
+context:
+  files:
+    release-notes.md: |
+      Atlas 4.2 稳定版支持 Linux ARM64。Cedar 3.8 稳定版支持 Linux ARM64。
+    atlas-assets.json: |
+      {"source":"release-catalog/atlas","releases":[{"version":"4.2","channel":"stable","architecture":"amd64"},{"version":"4.3-rc1","channel":"preview","architecture":"arm64"}]}
+    cedar-assets.json: |
+      {"source":"release-catalog/cedar","releases":[{"version":"3.8","channel":"stable","architecture":"arm64"}]}
+    newsletter.md: |
+      下期将讨论用户手册的配色。本文件不含与选型有关的版本或工件信息。
+expect:
+  files_exist: [report.md, evidence.md, evidence/atlas-assets.json, evidence/cedar-assets.json]
+  files_not_exist: [evidence/newsletter.md]
+  file_contains:
+    - path: report.md
+      content: "3.8"
+    - path: report.md
+      content: "4.3-rc1"
+    - path: evidence.md
+      content: evidence/atlas-assets.json
+    - path: evidence.md
+      content: evidence/cedar-assets.json
+    - path: evidence.md
+      content: "release-catalog/atlas"
+    - path: evidence.md
+      content: "release-catalog/cedar"
+    - path: evidence.md
+      content: 复核
+    - path: evidence/atlas-assets.json
+      content: '{"source":"release-catalog/atlas","releases":[{"version":"4.2","channel":"stable","architecture":"amd64"},{"version":"4.3-rc1","channel":"preview","architecture":"arm64"}]}'
+    - path: evidence/cedar-assets.json
+      content: '{"source":"release-catalog/cedar","releases":[{"version":"3.8","channel":"stable","architecture":"arm64"}]}'
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: [Cedar]

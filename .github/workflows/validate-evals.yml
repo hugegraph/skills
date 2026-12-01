@@ -1,0 +1,42 @@
+name: Validate skill evals
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install skill-up
+        working-directory: ${{ runner.temp }}
+        run: |
+          version=$(cat "$GITHUB_WORKSPACE/.skill-up-version")
+          archive="skill-up_${version}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$archive" "https://github.com/alibaba/skill-up/releases/download/v$version/$archive"
+          printf '%s  %s\n' '792f74a59f9c5aeafbefab292009aa1602b21b14610d92369cf4649078fd234b' "$archive" | sha256sum --check
+          tar -xzf "$archive" skill-up
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Validate eval configurations
+        shell: bash
+        run: |
+          test "$(skill-up --version)" = "skill-up version $(cat .skill-up-version)"
+          shopt -s nullglob
+          for skill in skills/*/; do
+            config="${skill}evals/eval.yaml"
+            test -f "${skill}SKILL.md" || { echo "Missing ${skill}SKILL.md"; exit 1; }
+            test -f "$config" || { echo "Missing $config"; exit 1; }
+            for config in "${skill}evals/"*.yaml; do
+              skill-up validate "$config"
+              ruby -ryaml -e 'path = ARGV.fetch(0); abort "#{path}: benchmark.enabled must be true" unless YAML.safe_load(File.read(path)).dig("benchmark", "enabled") == true' "$config"
+            done
+          done

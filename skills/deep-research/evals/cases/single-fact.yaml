@@ -1,0 +1,24 @@
+id: single-fact
+title: 从发布记录区分正式版和预发布
+input:
+  prompt: |
+    发布公告还差一个版本号。看一下附带的 release.json，最新正式版是哪一版？给我一句能直接引用的话，带上出处。
+context:
+  files:
+    release.json: |
+      [
+        {"tag_name":"v4.3.0-rc1","prerelease":true},
+        {"tag_name":"v4.2.1","prerelease":false}
+      ]
+expect:
+  must_contain: [v4.2.1, release.json]
+  files_not_exist: [.research, report.md]
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any:
+          # 匹配选中的正式版，允许另行提及被排除的预发布。
+          - '最新(?:的)?正式版本?[`* \t]*(?:(?:是|为|即)[`* \t]*)?[:：]?[`* \t]*v4\.2\.1[`*]*(?:[（(，,。；;、\s]|\.(?:\s|$)|$)'
+          - 'v4\.2\.1[`* \t]*(?:是|为)[`* \t]*(?:当前|目前)?最新(?:的)?正式版本?'
+          - '^[`* \t]*v4\.2\.1[`* \t]*[（(，,。][ \t]*(?:来源[：:]?[ \t]*|见[ \t]*)?[\[`]*release\.json'

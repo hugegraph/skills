@@ -1,0 +1,5 @@
+id: cnpg-major-upgrade
+title: CloudNativePG 大版本升级
+input:
+  prompt: >-
+    我们在 Kubernetes 1.34 上用 CloudNativePG 1.30.2 跑 PostgreSQL 16，三实例、约 500 GiB，有 pgvector，正在用 Barman 对象存储做备份。想升 PostgreSQL 17，生产目标是停写最多 15 分钟、RPO 不超过 60 秒。请调研可行路径、扩展和镜像的兼容性、切换与回退风险，告诉我现在可以决定什么、还要实际验证什么。请引用可靠来源。

@@ -1,0 +1,25 @@
+schema_version: v1alpha1
+environment:
+  type: none
+skills:
+  - source: local_path
+    path: .
+    include: [SKILL.md, "references/**"]
+engine:
+  name: codex
+cases:
+  files:
+    - evals/cases/single-fact.yaml
+    - evals/cases/android-choice.yaml
+    - evals/cases/audit-trail.yaml
+  defaults:
+    timeout_seconds: 240
+    collect_artifacts:
+      - report.md
+      - evidence.md
+      - "evidence/**"
+benchmark:
+  enabled: true
+report:
+  formats: [json, html]
+  artifacts: [transcript]
