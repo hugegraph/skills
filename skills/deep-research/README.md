@@ -2,6 +2,8 @@
 
 给需要交叉核验的技术选型、对比和研究报告使用。单一事实直接查证，轻量选型并行取证，复杂问题保存关键原始证据并独立复核。
 
+![Deep Research 流程图：单事实查证来源，轻量选型并行核对，深度调研留存原件与版本并独立复核。](../../assets/deep-research-pr-cover.jpg)
+
 ## 安装与调用
 
 从 [master](https://github.com/hugegraph/skills/tree/master/skills/deep-research) 获取 `SKILL.md` 和 `references/`，一起放入项目的 `.agents/skills/deep-research/`，或放入 `~/.agents/skills/deep-research/` 供多个项目使用。
