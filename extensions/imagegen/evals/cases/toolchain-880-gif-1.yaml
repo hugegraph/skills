@@ -1,0 +1,8 @@
+id: toolchain-880-gif-1
+title: "Toolchain #880 · GIF"
+input:
+  prompt: 给 https://github.com/apache/hugegraph-toolchain/pull/880 配合适的 GIF，解释 Hubble 画布导入失败时如何处理已写入的数据。
+context:
+  repo_fixture: evals/fixtures/toolchain-880-gif-1
+constraints:
+  timeout_seconds: 600

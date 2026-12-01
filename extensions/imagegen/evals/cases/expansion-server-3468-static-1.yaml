@@ -1,0 +1,8 @@
+id: expansion-server-3468-static-1
+title: "Server #3468 · 最短路径的稀疏记录"
+input:
+  prompt: 给 https://github.com/apache/hugegraph/pull/3468 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/expansion-server-3468-static-1
+constraints:
+  timeout_seconds: 420

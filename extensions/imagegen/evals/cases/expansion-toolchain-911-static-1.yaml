@@ -1,0 +1,8 @@
+id: expansion-toolchain-911-static-1
+title: "Toolchain #911 · 并发 Loader 文件校验"
+input:
+  prompt: 给 https://github.com/apache/hugegraph-toolchain/pull/911 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/expansion-toolchain-911-static-1
+constraints:
+  timeout_seconds: 420

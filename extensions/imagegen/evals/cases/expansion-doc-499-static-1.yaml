@@ -1,0 +1,8 @@
+id: expansion-doc-499-static-1
+title: "Docs #499 · Neo4j 到 HugeGraph 的迁移边界"
+input:
+  prompt: 给 https://github.com/apache/hugegraph-doc/pull/499 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/expansion-doc-499-static-1
+constraints:
+  timeout_seconds: 420

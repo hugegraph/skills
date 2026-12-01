@@ -1,0 +1,8 @@
+id: expansion-toolchain-896-static-1
+title: "Toolchain #896 · Loader 失败重跑与进度恢复"
+input:
+  prompt: 给 https://github.com/apache/hugegraph-toolchain/pull/896 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/expansion-toolchain-896-static-1
+constraints:
+  timeout_seconds: 420

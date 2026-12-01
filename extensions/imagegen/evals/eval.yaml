@@ -1,0 +1,21 @@
+schema_version: v1alpha1
+environment:
+  type: none
+skills:
+  - source: local_path
+    path: skills/imagegen
+engine:
+  name: codex
+  version: "0.172.0"
+cases:
+  files: []
+  parallelism: 2
+  defaults:
+    collect_artifacts: ["output/*.png", "output/*.gif"]
+    expect:
+      exit_code: 0
+judge:
+  type: rule_based
+report:
+  formats: [json, html]
+  artifacts: [transcript]
