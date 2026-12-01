@@ -32,3 +32,9 @@
 ```
 
 在每题 `without_skill/outputs/agent/run/rollout-*.jsonl` 的初始技能列表中核对没有 `deep-research` 条目；对照 `with_skill` 同一位置的项目级条目。独立复核需同时查看父会话的委派记录、子会话读取的原件和最终证据目录。子会话保存在此次 `CODEX_HOME/sessions/`。CI 只校验配置，维护者手动运行模型对照。
+
+## 调研报告质量评测
+
+[调研用例](evals/research-cases/)覆盖网页音视频转写、家庭 NAS、中英混合访谈、烘干机能耗和站内搜索。评审只读成稿和[评分参考](evals/research-reference.md)。20 条语义标准每条 5 分，分别衡量来源与引用、核验与证据判断、覆盖和取舍、综合判断及表达。参考资料提供核验起点，同等可靠的来源和其他合理结论都可以得分。
+
+沿用上文的 skill-up 版本检查与独立登录目录，将命令中的 `config` 改为 `skills/deep-research/evals/research.yaml`。这套题允许公开联网，模型作答和 `agent_judge` 都在本地手动运行。CI 校验两个套件的配置。

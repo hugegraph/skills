@@ -35,6 +35,8 @@ jobs:
             config="${skill}evals/eval.yaml"
             test -f "${skill}SKILL.md" || { echo "Missing ${skill}SKILL.md"; exit 1; }
             test -f "$config" || { echo "Missing $config"; exit 1; }
-            skill-up validate "$config"
-            ruby -ryaml -e 'path = ARGV.fetch(0); abort "#{path}: benchmark.enabled must be true" unless YAML.safe_load(File.read(path)).dig("benchmark", "enabled") == true' "$config"
+            for config in "${skill}evals/"*.yaml; do
+              skill-up validate "$config"
+              ruby -ryaml -e 'path = ARGV.fetch(0); abort "#{path}: benchmark.enabled must be true" unless YAML.safe_load(File.read(path)).dig("benchmark", "enabled") == true' "$config"
+            done
           done

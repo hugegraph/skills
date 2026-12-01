@@ -1,0 +1,4 @@
+id: web-media-transcription
+title: 网页音视频转写
+input:
+  prompt: 我平时会收集 B 站、小红书和博客的音视频，想把链接变成带时间戳的中文文本。手头有 Apple Silicon Mac，平时单条处理，也有一台 NVIDIA GPU 的 Linux 机器可以批量跑。两边各选什么方案最合适？碰到不能直接用的链接怎么办？请结合现在可用的工具给我一份有出处的调研。
