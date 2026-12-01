@@ -35,6 +35,8 @@ if [[ $validate_only == false ]]; then
 fi
 
 eval_dir=$(cd "$(dirname "$0")" && pwd)
+visual_guide="$eval_dir/../technical-visuals.md"
+[[ -f "$visual_guide" ]] || { printf '缺少 ImageGen 配图指南：%s\n' "$visual_guide" >&2; exit 1; }
 skill_up_version=$(sed -n 's/^version=//p' "$eval_dir/../../../skill-up.lock")
 codex_version=0.172.0
 pillow_version=12.2.0
@@ -87,7 +89,7 @@ if [[ -n $(find "$skill_source" -type l -print -quit) ]]; then
 fi
 cp -R "$skill_source" "$skill"
 mkdir -p "$skill/references"
-cp "$eval_dir/../technical-visuals.md" "$skill/references/technical-visuals.md"
+cp "$visual_guide" "$skill/references/technical-visuals.md"
 if ! grep -Fq 'references/technical-visuals.md' "$skill/SKILL.md"; then
   printf '\nFor technical change illustrations, follow [the technical illustration guide](references/technical-visuals.md).\n' >> "$skill/SKILL.md"
 fi

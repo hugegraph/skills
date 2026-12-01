@@ -100,6 +100,7 @@ end
 
 begin
   command, target, *args = ARGV
+  target = target.delete_prefix('./').sub(%r{/+\z}, '') if target
   available = entries
   case command
   when '-h', '--help' then puts USAGE

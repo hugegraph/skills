@@ -32,7 +32,7 @@ def main():
         (skill / "SKILL.md").write_text("---\nname: example\ndescription: Example skill.\n---\n", encoding="utf-8")
         (skill / "evals/eval.yaml").write_text(CONFIG, encoding="utf-8")
         case.write_text(CASE, encoding="utf-8")
-        subprocess.run([launcher, "validate", "skills/example"], check=True)
+        subprocess.run([launcher, "validate", "./skills/example/"], check=True)
 
         for fragment, missing in (
             ("context: {repo_fixture: evals/missing-fixture}\n", "evals/missing-fixture"),
@@ -41,8 +41,15 @@ def main():
             case.write_text(CASE + fragment, encoding="utf-8")
             expect_failure([launcher, "validate", "skills/example"], missing)
 
-        (root / "extensions/missing").mkdir(parents=True)
+        case.write_text(CASE, encoding="utf-8")
+        extension = root / "extensions/missing"
+        extension.mkdir(parents=True)
         expect_failure([launcher, "validate"], "extensions/missing/evals/run.sh")
+
+        runner = extension / "evals/run.sh"
+        runner.parent.mkdir()
+        shutil.copy2(ROOT / "extensions/imagegen/evals/run.sh", runner)
+        expect_failure([launcher, "validate", "extensions/missing"], "缺少 ImageGen 配图指南")
 
 
 def expect_failure(command, missing):

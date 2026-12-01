@@ -19,6 +19,8 @@ scripts/eval validate skills/deep-research
 scripts/eval run skills/deep-research --suite technical
 ```
 
-- 独立 Skill 在 `evals/eval.yaml` 提供默认对照，使用 `benchmark.enabled: true`。额外套件可放在 `evals/` 下的其他 YAML 文件里。对照组使用同一份自然任务提示、输入、引擎和判据，分别启用和停用待评测的 Skill。
+- 独立 Skill 在 `evals/eval.yaml` 提供默认对照。独立 Skill 的每套 YAML 配置均使用 `benchmark.enabled: true`。要运行额外套件，把 `--suite <名称>` 放在条目名称之后、skill-up 参数之前。
+- 优先选少量能区分效果的固定用例。对照组使用相同的提示、输入、引擎和判据，仅切换待评测的 Skill。提示按真实用户的方式写，避免写入 Skill 名和操作步骤。
 - 扩展提供 `evals/run.sh --validate`，使用本地数据准备并校验配置，真实评测的参数和宿主依赖由扩展自己声明。评估扩展收益时，固定宿主和评测输入，只切换扩展。有需要时再用真实样本做人工对照。
-- PR CI 调用同一个 `scripts/eval validate`，检查配置及其本地引用。此步骤无需模型凭据、补丁下载或真实评测。涉及模型、联网或人工判断的评测由维护者单独运行。PR 写清结果、差异和验证范围，公开报告使用摘要或可分享的证据链接。
+- PR CI 调用同一个 `scripts/eval validate`。独立 Skill 使用原生校验，并检查用例文件、仓库夹具、Git 补丁、本地 Skill、判定脚本和判定附件的路径。扩展负责校验自己的输入。此步骤无需模型凭据、补丁下载或真实评测。
+- 涉及模型、联网或人工判断的评测由维护者单独运行。PR 记录运行版本、结果、差异及验证范围，公开报告使用摘要或可分享的证据链接。
