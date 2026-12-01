@@ -14,8 +14,6 @@ cases:
   - evals/research-cases/web-media-transcription.yaml
   - evals/research-cases/family-nas.yaml
   - evals/research-cases/bilingual-interviews.yaml
-  - evals/research-cases/dryer-energy.yaml
-  - evals/research-cases/postgres-search.yaml
   defaults:
     timeout_seconds: 600
 judge:

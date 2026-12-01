@@ -35,6 +35,6 @@
 
 ## 调研报告质量评测
 
-[调研用例](evals/research-cases/)覆盖网页音视频转写、家庭 NAS、中英混合访谈、烘干机能耗和站内搜索。评审只读成稿和[评分参考](evals/research-reference.md)。20 条语义标准每条 5 分，分别衡量来源与引用、核验与证据判断、覆盖和取舍、综合判断及表达。参考资料提供核验起点，同等可靠的来源和其他合理结论都可以得分。
+[调研用例](evals/research-cases/)覆盖网页音视频转写、家庭 NAS 和中英混合访谈。评审只读成稿和[评分参考](evals/research-reference.md)。20 条语义标准每条 5 分，分别衡量来源与引用、核验与证据判断、覆盖和取舍、综合判断及表达。参考资料提供核验起点，同等可靠的来源和其他合理结论都可以得分。
 
-沿用上文的 skill-up 版本检查与独立登录目录，将命令中的 `config` 改为 `skills/deep-research/evals/research.yaml`。这套题允许公开联网，模型作答和 `agent_judge` 都在本地手动运行。CI 校验两个套件的配置。
+沿用上文的 skill-up 版本检查与独立登录目录，将命令中的 `config` 改为 `skills/deep-research/evals/research.yaml`。这套题允许公开联网，模型作答和 `agent_judge` 都在本地手动运行。CI 校验两个套件的配置。候选题先用无 Skill 试跑，满分的题留作探索记录。从同一批试跑筛选后，需要新一轮数据才能评价保留题的区分度。

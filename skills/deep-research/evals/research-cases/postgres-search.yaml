@@ -1,4 +1,0 @@
-id: postgres-search
-title: PostgreSQL 站内搜索何时需要 OpenSearch
-input:
-  prompt: 团队已经在用 PostgreSQL 18 做商品站。站内搜索需要短语匹配、拼写容错，商品更新后也要尽快搜到。什么时候用 PostgreSQL 就够了，什么时候值得再引入 OpenSearch？请查公开资料，给有出处的比较和我能用来判断的条件。

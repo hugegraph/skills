@@ -1,8 +1,10 @@
 # Deep Research 评测记录
 
-## 调研报告质量四组实测（2026 年 12 月 2 日）
+## 调研报告质量四组探索实测（2026 年 12 月 2 日）
 
 五个常见问题允许公开联网，题面保持自然，评分参考只提供给评审。用 skill-up 0.16.0 和 Codex CLI 0.172.0 跑四组，作答和独立评审均用 `gpt-6.2-sol`。每题每组一次，四组题面逐字相同。Legacy 用 `d71734e`，Gemini 用 `6a5e364` 的原版，最新版用 `df6722e` 的运行文件。逐会话确认无 Skill 组没有同名技能，其他三组可以发现同名技能。 [Gemini 原版](https://github.com/google-gemini/demolab/tree/6a5e364114af46a31afd64f833a41e3d83271da6/skills/deep-research)
+
+**套件筛选。** 烘干机题的无 Skill 和 Legacy 均为 100 分。站内搜索题四组均为 100 分。这两题从当前主对比套件移出。主套件保留网页音视频转写、家庭 NAS 和中英混合访谈。下表是筛选前的五题实测，保留原始分数与耗时。本轮数据用于筛题，保留题还需独立复跑才能评价区分度。 [当时使用的五题配置](https://github.com/hugegraph/skills/blob/0e7cad94d42745709654f63c4444c2bb181fdbb4/skills/deep-research/evals/research.yaml)
 
 ### 报告评分（满分 100）
 
@@ -50,7 +52,7 @@
 
 网页音视频题中，最新版 95 分，无 Skill 85 分。最新版报告解释了平台输入失败后的本地文件回退、模型或对齐方案边界。评审仍指出 CTranslate2 与 cuDNN 的版本对应关系可以更清楚。家庭 NAS 的最高分出现在 Legacy，会话报告覆盖了跨端用法和成本。最新版扣分集中在首选机型缺少直接规格和同条件体验依据。中英访谈的 Gemini 原版为 80 分，评审主要指出云端费用换算、单文件限制和实验可比性存在证据缺口。
 
-最新版在两道转写题领先，Legacy 的五题均分最高。站内搜索四组同为满分。四组仅各跑一次，引用可来自实时网页，模型评审也会波动。表中分差描述本轮样本，无法推及稳定排名。每题的原文、分项标准和评分依据可用原始 skill-up 报告复查。 [评测配置](evals/research.yaml) · [评分参考](evals/research-reference.md)
+最新版在两道转写题领先，Legacy 的五题均分最高。站内搜索四组同为满分。四组仅各跑一次，引用可来自实时网页，模型评审也会波动。表中分差描述本轮样本，无法推及稳定排名。每题的原文、分项标准和评分依据可用原始 skill-up 报告复查。 [当时的评分参考](https://github.com/hugegraph/skills/blob/0e7cad94d42745709654f63c4444c2bb181fdbb4/skills/deep-research/evals/research-reference.md)
 
 ## 同题四组对照（2026 年 12 月 2 日）
 
