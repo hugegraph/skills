@@ -30,3 +30,13 @@
 - Azure 语言识别及模式限制：https://learn.microsoft.com/azure/ai-services/speech-service/language-identification
 - 真实混说语料范围：https://catalog.ldc.upenn.edu/LDC2015S04
 - Whisper 混说适配实验：https://arxiv.org/abs/2311.17382
+
+## Go／Java 开发者如何借助 AI 学 Rust（rust-learning）
+
+题面：我有多年 Go 和 Java 的开发经验，平时做后端，没系统学过 Rust。现在有 AI 编程助手，想用下班后的时间学到能独立维护一个小工具或服务。请调研目前有哪些优质学习资源和练习路径，给我一个有顺序、能验证自己学会了什么的建议，并说说 AI 适合在哪些环节帮忙。
+
+核验优质学习资源的面向对象、先修要求、练习形式及定位，评估它们如何适配有经验的 Go/Java 开发者。高分回答要解释所有权、借用和并发等迁移障碍如何安排练习，说明 AI 协助后如何检验理解与代码行为。学习顺序有证据支持且能随时间投入调整即可。接受其他可靠来源和不同路径。
+- Rust 官方学习资源入口：https://rust-lang.org/learn/
+- Google 面向有经验工程师的课程：https://github.com/google/comprehensive-rust
+- Rustlings 练习定位：https://github.com/rust-lang/rustlings
+- Cargo 测试范围：https://doc.rust-lang.org/cargo/commands/cargo-test.html

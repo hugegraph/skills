@@ -14,6 +14,7 @@ cases:
   - evals/research-cases/web-media-transcription.yaml
   - evals/research-cases/family-nas.yaml
   - evals/research-cases/bilingual-interviews.yaml
+  - evals/research-cases/rust-learning.yaml
   defaults:
     timeout_seconds: 600
 judge:
