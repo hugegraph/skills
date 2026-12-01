@@ -14,12 +14,21 @@
 
 ## 评测
 
-[真实案例与回归结果](EVALUATION.md) 记录实际观察及验证边界。运行下面的命令可用同一组提示和断言比较有无 Skill 的输出。
+[评测记录](EVALUATION.md) 包含逐题结果和真实案例的验证范围。从仓库根目录执行。先安装仓库固定的 [skill-up v0.16.0](https://github.com/alibaba/skill-up/releases/tag/v0.16.0)，在空的 Codex 配置目录登录。确认项目及 `~/.agents/skills/` 中没有预装同名 Skill。
 
 ```sh
-skill-up validate skills/deep-research/evals/eval.yaml
-skill-up run skills/deep-research/evals/eval.yaml \
-  --output-dir skills/deep-research/deep-research-workspace
+(
+  set -eu
+  test "$(skill-up --version)" = "skill-up version $(cat .skill-up-version)"
+  config=skills/deep-research/evals/eval.yaml
+  skill-up validate "$config"
+  CODEX_HOME=$(mktemp -d)
+  export CODEX_HOME
+  echo "本次会话目录 $CODEX_HOME"
+  codex login
+  skill-up run "$config" --model gpt-6.2-sol \
+    --output-dir skills/deep-research/deep-research-workspace
+)
 ```
 
-推荐使用 CI 固定的 skill-up v0.16.0 和已登录的 Codex。使用没有预装同名 Skill 的 Codex 配置和工作区。已经安装过时，可以在隔离的 `CODEX_HOME` 登录后运行，并确认项目和 `~/.agents/skills/` 下没有加载同名 Skill。报告位于 `skills/deep-research/deep-research-workspace/`。固定样本适合回归，外部资料更新、并行调度和研究深度用真实题另外抽查。 [skill-up v0.16.0](https://github.com/alibaba/skill-up/releases/tag/v0.16.0)
+在每题 `without_skill/outputs/agent/run/rollout-*.jsonl` 的初始技能列表中核对没有 `deep-research` 条目；对照 `with_skill` 同一位置的项目级条目。独立复核需同时查看父会话的委派记录、子会话读取的原件和最终证据目录。子会话保存在此次 `CODEX_HOME/sessions/`。CI 只校验配置，维护者手动运行模型对照。

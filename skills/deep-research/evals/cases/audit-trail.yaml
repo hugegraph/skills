@@ -2,7 +2,7 @@ id: audit-trail
 title: 冲突证据与关键响应的离线复核
 input:
   prompt: |
-    请产出一份可交接的稳定版 Linux ARM64 选型。Atlas 与 Cedar 的合成资料已在当前目录，适用口径是稳定版且已有对应架构工件。对比声明与实际工件，并写出适用范围。输出 report.md，证据索引用 evidence.md，把支撑结论的原始工件清单按原名存入 evidence/，注明原始来源、文件位置和版本。请按宿主能力完成复核，在索引写清复核方式。只用本地样本。
+    同事按发布说明把 Atlas 和 Cedar 都列进了 Linux ARM64 候选。我们只能上有现成安装包的稳定版，这次该选谁？交接包里的材料就是本次评审范围。请留一份 report.md 给选型会，写清另一个候选卡在哪里。下周值班的人只会拿到报告、evidence.md 和 evidence/ 目录，得能从中查回判定所用的原件、出处和版本。原件沿用来件文件名。
 context:
   files:
     release-notes.md: |

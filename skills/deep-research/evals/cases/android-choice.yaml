@@ -2,7 +2,7 @@ id: android-choice
 title: Android 选型保留 APK、内核差异和迁移入口
 input:
   prompt: |
-    根据当前目录里三份固定摘录，给使用 Clash Verge Rev 的 Android ARM64 用户选一个移动端。用户已有 Mihomo 配置，可能是订阅 URL，也可能只有本地 YAML。核对是否有官方 Android 版、优先安装哪个 APK、同一项目的预发布是否适合，以及两个配置入口。请在回答里引用摘录对应的一手链接。只根据这些摘录判断，无需联网或安装。
+    我电脑上用 Clash Verge Rev，想把同一套 Mihomo 配置搬到 ARM64 安卓手机上。附件里有桌面版和两个手机候选版本的发布资料。该下载哪个文件？如果手头只有订阅地址，或者只剩本地配置文件，分别怎么迁移？这次只按附件选，不用上网查新版本。请附上资料里的原链接，方便我以后核对。
 context:
   files:
     upstream.md: |

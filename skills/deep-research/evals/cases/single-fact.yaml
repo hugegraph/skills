@@ -2,7 +2,7 @@ id: single-fact
 title: 从发布记录区分正式版和预发布
 input:
   prompt: |
-    只读当前目录的 release.json，告诉我其中最新的正式版本号，答一句话并注明依据。输出留在聊天里。
+    发布公告还差一个版本号。看一下附带的 release.json，最新正式版是哪一版？给我一句能直接引用的话，带上出处。
 context:
   files:
     release.json: |
