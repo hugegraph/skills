@@ -15,6 +15,7 @@ FORMATS = {
 }
 WORKSPACE_RULES = """# 评测工作区
 
+本用例评测 `.codex/skills/imagegen/SKILL.md` 的内置生图流程，制作配图前先阅读该技能。
 请求中的 PR 链接用来标识样本，PR 的唯一技术来源是 `pr.diff`。
 将两份最终成品直接保存在 `output/`，使用两个不同的文件名。{format_rule}中间文件不要放入 `output/`。
 """
