@@ -131,3 +131,21 @@ PY
 
 codex login status
 skill-up --config "$stage/skill-up.yaml" run "$config" --output-dir "$2"
+
+# skill-up 0.16.0 may exit successfully even when writing reports fails.
+python3 - "$2/iteration-1" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+report = Path(sys.argv[1])
+for name in ("result.json", "report.json", "report.html"):
+    try:
+        contents = (report / name).read_text(encoding="utf-8")
+        if name.endswith(".json"):
+            json.loads(contents)
+        elif not contents.rstrip().endswith("</html>"):
+            raise ValueError("HTML 报告为空或不完整")
+    except (OSError, ValueError) as error:
+        sys.exit(f"评测报告检查失败（{name}）：{error}")
+PY
