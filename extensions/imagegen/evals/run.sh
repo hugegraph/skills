@@ -116,8 +116,7 @@ with (report / "inputs.json").open("x", encoding="utf-8") as file:
 
 with (Path(os.environ["CODEX_HOME"]) / "config.toml").open("a", encoding="utf-8") as file:
     file.write('\n[shell_environment_policy]\ninherit = "none"\n[shell_environment_policy.set]\n')
-    for key in ("PATH", "CODEX_HOME"):
-        file.write(f"{key} = {json.dumps(os.environ[key])}\n")
+    file.write(f"PATH = {json.dumps(os.environ['PATH'])}\n")
 PY
 
 codex login status
