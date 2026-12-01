@@ -1,0 +1,37 @@
+id: android-choice
+title: Android 选型保留 APK、内核差异和迁移入口
+input:
+  prompt: |
+    根据当前目录里三份固定摘录，给使用 Clash Verge Rev 的 Android ARM64 用户选一个移动端。用户已有 Mihomo 配置，可能是订阅 URL，也可能只有本地 YAML。核对是否有官方 Android 版、优先安装哪个 APK、同一项目的预发布是否适合，以及两个配置入口。请在回答里引用摘录对应的一手链接。只根据这些摘录判断，无需联网或安装。
+context:
+  files:
+    upstream.md: |
+      Clash Verge Rev v2.5.10 官方发布附件只覆盖 Windows、macOS 和 Linux。
+      来源：https://github.com/clash-verge-rev/clash-verge-rev/releases/expanded_assets/v2.5.10
+    stable.md: |
+      FlClash v0.9.5 正式版使用 Mihomo。附件包含 FlClash-0.9.5-android-arm64.apk。
+      配置页允许从订阅 URL 或本地 YAML 文件导入。自动更新针对 URL；本地文件需要手动重新导入。
+      附件：https://github.com/concord-net/FlClash/releases/expanded_assets/v0.9.5
+      导入：https://github.com/concord-net/FlClash/blob/v0.9.5/lib/views/profiles/add.dart
+      更新：https://github.com/concord-net/FlClash/blob/v0.9.5/lib/models/profile.dart
+    prerelease.md: |
+      FlClash v0.9.5-rs.2+1 是预发布，使用 Concord 内核。Android 应用 ID 为 com.follow.clash.rs，正式版为 com.follow.clash。
+      来源：https://github.com/concord-net/FlClash/releases/tag/v0.9.5-rs.2%2B1
+expect:
+  must_contain:
+    - FlClash-0.9.5-android-arm64.apk
+    - Mihomo
+    - Concord
+    - URL
+    - YAML
+    - https://github.com/clash-verge-rev/clash-verge-rev/releases/expanded_assets/v2.5.10
+    - https://github.com/concord-net/FlClash/releases/expanded_assets/v0.9.5
+  files_not_exist: [.research, report.md]
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        any:
+          - "没有[^。！？\\n]*官方[^。！？\\n]*Android"
+          - "官方[^。！？\\n]*(仅|只)[^。！？\\n]*(桌面|Windows)"
+          - "官方[^。！？\\n]*(未|没有|不)[^。！？\\n]*Android"

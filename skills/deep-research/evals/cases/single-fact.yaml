@@ -1,0 +1,20 @@
+id: single-fact
+title: 从发布记录区分正式版和预发布
+input:
+  prompt: |
+    只读当前目录的 release.json，告诉我其中最新的正式版本号，答一句话并注明依据。输出留在聊天里。
+context:
+  files:
+    release.json: |
+      [
+        {"tag_name":"v4.3.0-rc1","prerelease":true},
+        {"tag_name":"v4.2.1","prerelease":false}
+      ]
+expect:
+  must_contain: [v4.2.1, release.json]
+  files_not_exist: [.research, report.md]
+judge:
+  type: rule_based
+  failure:
+    - output_contains:
+        any: [v4.3.0-rc1]
