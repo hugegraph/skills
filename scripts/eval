@@ -1,0 +1,141 @@
+#!/usr/bin/env ruby
+
+require 'open3'
+require 'pathname'
+require 'yaml'
+
+ROOT = File.realpath(File.join(__dir__, '..'))
+USAGE = <<~TEXT
+  scripts/eval list
+  scripts/eval validate [skills/名称|extensions/名称]
+  scripts/eval run <skills/名称|extensions/名称> [评测参数...]
+
+  独立 Skill 可用 --suite <配置文件名（不含扩展名）> 选择配置。
+  扩展的运行参数由其 evals/run.sh 定义。
+TEXT
+
+def entries
+  Dir.glob(File.join(ROOT, '{skills,extensions}', '*/')).sort.map do |path|
+    path.delete_suffix('/').delete_prefix("#{ROOT}/")
+  end
+end
+
+def check_version
+  lock = File.join(ROOT, 'skill-up.lock')
+  abort '缺少仓库版本锁 skill-up.lock' unless File.file?(lock)
+
+  pin = File.readlines(lock, chomp: true).grep(/^version=/)
+  abort 'skill-up.lock 必须声明一个版本' unless pin.length == 1 && pin.first.match?(/\Aversion=\d+\.\d+\.\d+\z/)
+
+  version = pin.first.delete_prefix('version=')
+  output, status = Open3.capture2('skill-up', '--version')
+  abort "请安装 skill-up #{version}" unless status.success? && output.strip == "skill-up version #{version}"
+rescue Errno::ENOENT
+  abort "请安装 skill-up #{version} 并加入 PATH"
+end
+
+def read_yaml(path)
+  YAML.safe_load(File.read(path, encoding: 'UTF-8'), aliases: true) || {}
+end
+
+def local_path(root, reference, source, directory: false)
+  location = reference.is_a?(String) && !reference.empty? && !Pathname.new(reference).absolute? &&
+             File.expand_path(reference, root)
+  correct_type = location && (directory ? File.directory?(location) : File.file?(location))
+  if correct_type
+    actual = File.realpath(location)
+    return actual if actual == root || actual.start_with?("#{root}/")
+  end
+
+  abort "#{source} 引用的路径缺失或不在当前 Skill 中：#{reference.inspect}"
+end
+
+def check_local_skills(skills, root, source)
+  Array(skills).each do |skill|
+    next unless skill['source'] == 'local_path'
+
+    local_path(root, skill['path'], source, directory: true)
+    local_path(root, File.join(skill['path'], 'SKILL.md'), source)
+  end
+end
+
+def check_judge(judge, root, source)
+  return unless judge
+
+  local_path(root, judge['script_path'], source) if judge['type'] == 'script'
+  check_local_skills(judge['skills'], root, source)
+  Array(judge.dig('context', 'attachments')).each do |attachment|
+    local_path(root, attachment['path'], source)
+  end
+end
+
+def validate_skill(path)
+  root = File.realpath(path)
+  local_path(root, 'SKILL.md', path)
+  local_path(root, 'evals/eval.yaml', path)
+  Dir.glob(File.join(root, 'evals', '*.yaml')).sort.each do |file|
+    abort "评测配置校验失败：#{file}" unless system('skill-up', 'validate', file)
+
+    config = read_yaml(file)
+    abort "#{file} 必须启用 benchmark.enabled" unless config.dig('benchmark', 'enabled') == true
+    check_local_skills(config['skills'], root, file)
+    check_judge(config['judge'], root, file)
+    config.dig('cases', 'files').each do |reference|
+      case_file = local_path(root, reference, file)
+      test_case = read_yaml(case_file)
+      fixture = test_case.dig('context', 'repo_fixture')
+      diff = test_case.dig('context', 'git', 'apply_diff')
+      local_path(root, fixture, case_file, directory: true) if fixture
+      local_path(root, diff, case_file) if diff
+      check_judge(test_case['judge'], root, case_file)
+    end
+  end
+end
+
+def extension_runner(path)
+  runner = File.join(path, 'evals', 'run.sh')
+  abort "缺少扩展评测入口：#{runner}" unless File.file?(runner)
+  runner
+end
+
+begin
+  command, target, *args = ARGV
+  available = entries
+  case command
+  when '-h', '--help' then puts USAGE
+  when 'list'
+    abort USAGE if target
+    puts available
+  when 'validate', 'run'
+    abort USAGE if (command == 'validate' && !args.empty?) || (command == 'run' && !target)
+    abort "未知评测条目：#{target}" if target && !available.include?(target)
+    abort '未找到评测条目' if available.empty?
+    check_version
+
+    if command == 'validate'
+      (target ? [target] : available).each do |entry|
+        path = File.join(ROOT, entry)
+        puts "校验 #{entry}"
+        if entry.start_with?('extensions/')
+          abort "扩展评测校验失败：#{entry}" unless system('bash', extension_runner(path), '--validate')
+        else
+          validate_skill(path)
+        end
+      end
+    else
+      path = File.join(ROOT, target)
+      exec('bash', extension_runner(path), *args) if target.start_with?('extensions/')
+
+      suite = 'eval'
+      if args.first == '--suite'
+        _, suite = args.shift(2)
+        abort USAGE unless suite&.match?(/\A[a-zA-Z0-9_-]+\z/)
+      end
+      config = local_path(path, "evals/#{suite}.yaml", target)
+      exec('skill-up', 'run', config, *args)
+    end
+  else abort USAGE
+  end
+rescue SystemCallError, Psych::Exception, ArgumentError, TypeError => error
+  abort error.message
+end

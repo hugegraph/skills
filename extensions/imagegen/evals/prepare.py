@@ -1,5 +1,6 @@
 """根据固定样本表准备可运行的 skill-up 工作区。"""
 
+import argparse
 import csv
 from pathlib import Path
 import re
@@ -50,21 +51,25 @@ def load_catalogue():
     return cases
 
 
-def prepare_fixture(target, sample):
+def prepare_fixture(target, sample, validate_only):
     target.mkdir(parents=True)
-    resource = f"repos/{sample['repo']}/compare/{sample['base']}...{sample['head']}"
-    with (target / "pr.diff").open("wb") as patch:
-        subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.diff", resource],
-                       stdout=patch, check=True)
-    with (target / "pr.diff").open("rb") as patch:
-        if not patch.readline().startswith(b"diff --git "):
-            raise ValueError(f"{sample['id']} 未取得 GitHub diff")
+    patch_path = target / "pr.diff"
+    if validate_only:
+        patch_path.write_text("仅供离线验证路径的占位文件。\n", encoding="utf-8")
+    else:
+        resource = f"repos/{sample['repo']}/compare/{sample['base']}...{sample['head']}"
+        with patch_path.open("wb") as patch:
+            subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.diff", resource],
+                           stdout=patch, check=True)
+        with patch_path.open("rb") as patch:
+            if not patch.readline().startswith(b"diff --git "):
+                raise ValueError(f"{sample['id']} 未取得 GitHub diff")
     (target / "AGENTS.md").write_text(
         WORKSPACE_RULES.format(format_rule=FORMATS[sample["media"]]), encoding="utf-8"
     )
 
 
-def prepare(target, suite, case_ids):
+def prepare(target, suite, case_ids, validate_only):
     samples = [sample for sample in load_catalogue() if suite == "full" or sample["suite"] == suite]
     if case_ids:
         unknown = case_ids - {sample["id"] for sample in samples}
@@ -78,24 +83,25 @@ def prepare(target, suite, case_ids):
     case_dir.mkdir()
     checker = (EVAL_DIR / "check_artifacts.py").read_text(encoding="utf-8")
     for media in sorted({sample["media"] for sample in samples}):
-        (target / f"check-{media}.py").write_text(
-            f"{checker}\n\nif __name__ == '__main__':\n    run({media!r})\n", encoding="utf-8"
-        )
+        path = target / f"check-{media}.py"
+        source = f"{checker}\n\nif __name__ == '__main__':\n    run({media!r})\n"
+        compile(source, str(path), "exec")
+        path.write_text(source, encoding="utf-8")
 
     files = []
     for sample in samples:
         case_id = sample["id"]
-        prepare_fixture(target / "fixtures" / case_id, sample)
+        prepare_fixture(target / "fixtures" / case_id, sample, validate_only)
         name = f"{case_id}.yaml"
         source = (EVAL_DIR / "cases" / name).read_text(encoding="utf-8").rstrip()
         judge = f"judge:\n  type: script\n  script_path: evals/check-{sample['media']}.py\n"
         (case_dir / name).write_text(f"{source}\n{judge}", encoding="utf-8")
         files.append(f"    - evals/cases/{name}\n")
 
-    template = (EVAL_DIR / "eval.yaml").read_text(encoding="utf-8")
+    template = (EVAL_DIR / "eval.template.yaml").read_text(encoding="utf-8")
     marker = "  files: []\n"
     if template.count(marker) != 1:
-        raise ValueError("eval.yaml 缺少用例列表占位符")
+        raise ValueError("eval.template.yaml 缺少用例列表占位符")
     (target / "eval.yaml").write_text(template.replace(marker, "  files:\n" + "".join(files)), encoding="utf-8")
     with (target / "cases.tsv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, delimiter="\t")
@@ -104,7 +110,13 @@ def prepare(target, suite, case_ids):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("suite", choices=("quick", "full"))
+    parser.add_argument("case_ids")
+    parser.add_argument("--validate", action="store_true")
+    args = parser.parse_args()
     try:
-        prepare(Path(sys.argv[1]), sys.argv[2], set(sys.argv[3].split()))
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        prepare(args.target, args.suite, set(args.case_ids.split()), args.validate)
+    except (OSError, SyntaxError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

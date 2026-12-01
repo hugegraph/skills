@@ -20,28 +20,28 @@
 
 想看看加上 Skill 有什么差别，可以让 Codex 用同一个模型答两次同一道题。一次启用 Skill，一次在无 Skill 的环境里作答。各题的得分、耗时和实测范围见[评测记录](EVALUATION.md)。
 
-先装 [skill-up 0.16.0](https://github.com/alibaba/skill-up/releases/tag/v0.16.0)。复测时用下面的临时 Codex 配置登录，并确认当前项目和 `~/.agents/skills/` 没有另外安装同名 Skill，免得对照组也读到它。在仓库根目录执行下面的命令。
+先按仓库的 [版本锁](../../skill-up.lock) 安装 [skill-up](https://github.com/alibaba/skill-up/releases)。复测时用下面的临时 Codex 配置登录，并确认当前项目和 `~/.agents/skills/` 没有另外安装同名 Skill，免得对照组也读到它。在仓库根目录执行下面的命令。
 
 ```sh
 (
   set -eu
-  test "$(skill-up --version)" = "skill-up version $(cat .skill-up-version)"
-  config=skills/deep-research/evals/eval.yaml
-  skill-up validate "$config"
+  scripts/eval validate skills/deep-research
   CODEX_HOME=$(mktemp -d)
   export CODEX_HOME
   echo "本次会话目录 $CODEX_HOME"
   codex login
-  skill-up run "$config" --model gpt-6.2-sol \
+  scripts/eval run skills/deep-research --model gpt-6.2-sol \
     --output-dir skills/deep-research/deep-research-workspace
 )
 ```
+
+也可直接运行 `skill-up run skills/deep-research/evals/eval.yaml`，并传入相同的模型和输出目录参数。
 
 跑完后，查看每题 `with_skill` 和 `without_skill` 下的 `outputs/agent/run/rollout-*.jsonl`。先核对两组的技能列表，再看启用组有没有真的打开 Skill。要确认是否有人独立复查，可以对照主会话派给子 Agent 的任务、子会话实际读到的原件和最后交付的证据。子会话保存在这次的 `CODEX_HOME/sessions/` 下。
 
 ### 想看长报告写得怎么样
 
-把命令里的 `config` 换成 `skills/deep-research/evals/research.yaml`，可以试网页音视频转写、家庭 NAS、中英混合访谈，以及 Go／Java 开发者学 Rust。换成 `skills/deep-research/evals/technical.yaml`，可以试 CloudNativePG 升级和 Android 配置迁移。 [报告用例](evals/research-cases/) · [技术用例配置](evals/technical.yaml)
+在 `run skills/deep-research` 后加 `--suite research`，可以试网页音视频转写、家庭 NAS、中英混合访谈，以及 Go／Java 开发者学 Rust。换成 `--suite technical`，可以试 CloudNativePG 升级和 Android 配置迁移。 [报告用例](evals/research-cases/) · [技术用例配置](evals/technical.yaml)
 
 两套评测都按 20 项打分，每项 5 分。评审会读完整成稿，检查来源能不能找到、证据能不能支撑结论、建议有没有说清适用条件。参考里的来源可以用来核对，也接受其他可靠来源和有依据的结论。GitHub CI 只检查配置，实际作答和评分由维护者在本地运行。 [调研评分参考](evals/research-reference.md)
 
