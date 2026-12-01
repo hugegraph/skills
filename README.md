@@ -6,6 +6,7 @@
 
 | 条目 | 类型 | 用途 |
 | --- | --- | --- |
+| [深度调研](skills/README.md#deep-research) | 独立 skill | 交叉核验技术选型和复杂问题，小题轻量并行，大题留档并独立复核。 |
 | [Codex 技术改动配图](extensions/imagegen/README.md) | `imagegen` 扩展 | 用图解释 PR、MR 或本地提交里的改动，按内容判断是否适合 GIF。 |
 
 ## 贡献
