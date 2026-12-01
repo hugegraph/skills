@@ -1,0 +1,24 @@
+schema_version: v1alpha1
+environment:
+  type: none
+skills:
+  - source: local_path
+    path: skills/imagegen
+engine:
+  name: codex
+  version: "0.172.0"
+cases:
+  files:
+    - evals/cases/toolchain-880.yaml
+    - evals/cases/server-3418.yaml
+  parallelism: 2
+  defaults:
+    collect_artifacts: ["output/*.gif"]
+    expect:
+      exit_code: 0
+judge:
+  type: script
+  script_path: evals/check-gifs.py
+report:
+  formats: [json, html]
+  artifacts: [transcript]
