@@ -1,0 +1,5 @@
+id: android-mihomo-migration
+title: 桌面 Mihomo 配置迁移到 Android
+input:
+  prompt: >-
+    我电脑上用 Clash Verge Rev，准备把现有 Mihomo 配置迁到一台 ARM64 安卓手机。除了订阅，我还用了一段桌面 JavaScript 覆写和本地规则文件，有时只能拿到导出的 YAML。请调研目前值得选的安卓客户端和安装来源，说明直接导入能保留什么、哪些要改，以及我怎样检查迁过去的行为。请给出可核对的出处。
