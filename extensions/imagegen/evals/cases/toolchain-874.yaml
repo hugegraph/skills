@@ -1,0 +1,8 @@
+id: toolchain-874
+title: Schema 卡片的状态变化 GIF
+input:
+  prompt: 给 https://github.com/apache/hugegraph-toolchain/pull/874 配合适的 GIF，易于理解
+context:
+  repo_fixture: evals/fixtures/toolchain-874
+constraints:
+  timeout_seconds: 600

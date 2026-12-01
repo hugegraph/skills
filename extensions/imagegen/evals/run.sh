@@ -2,15 +2,28 @@
 set -euo pipefail
 
 usage() {
-  printf '用法　bash %s [--dry-run] <imagegen 技能目录> <报告输出目录>\n' "$0" >&2
+  printf '用法　bash %s [--dry-run] [--suite quick|full] [--case ID]... <imagegen 技能目录> <报告输出目录>\n' "$0" >&2
   exit 2
 }
 
 dry_run=false
-if [[ ${1:-} == --dry-run ]]; then
-  dry_run=true
-  shift
-fi
+case_suite=quick
+case_ids=
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) dry_run=true; shift ;;
+    --suite)
+      [[ ${2:-} == quick || ${2:-} == full ]] || usage
+      case_suite=$2
+      shift 2 ;;
+    --case)
+      [[ ${2:-} =~ ^[a-z0-9-]+$ ]] || usage
+      case_ids+=" $2"
+      shift 2 ;;
+    --*) usage ;;
+    *) break ;;
+  esac
+done
 [[ $# == 2 ]] || usage
 [[ -f "$1/SKILL.md" ]] || usage
 skill_up_version=0.16.0
@@ -33,24 +46,13 @@ suite="$stage/suite"
 skill="$suite/skills/imagegen"
 mkdir -p "$suite/evals" "$suite/skills"
 cp -R "$skill_source" "$skill"
-cp -R "$eval_dir/cases" "$eval_dir/eval.yaml" "$eval_dir/check-gifs.py" "$suite/evals/"
 mkdir -p "$skill/references"
 cp "$eval_dir/../technical-visuals.md" "$skill/references/technical-visuals.md"
 if ! grep -Fq 'references/technical-visuals.md' "$skill/SKILL.md"; then
   printf '\nFor technical change illustrations, follow [the technical illustration guide](references/technical-visuals.md).\n' >> "$skill/SKILL.md"
 fi
 
-fetch_diff() {
-  local dest="$suite/evals/fixtures/$1/pr.diff"
-  mkdir -p "$(dirname "$dest")"
-  gh api -H 'Accept: application/vnd.github.diff' "repos/$2/compare/$3" > "$dest"
-  grep -q '^diff --git ' "$dest"
-}
-
-fetch_diff toolchain-880 apache/hugegraph-toolchain \
-  3aab9c9509450eca3986b6f075b9db4c0e24ded3...6df762683bfa3424ee41410e4a468fa7333793f4
-fetch_diff server-3418 apache/hugegraph \
-  96ce802a25672f8b7b0d08c49e68db694231f5e4...476e80d603e79bcc7611714243654e491ad30574
+python3 "$eval_dir/prepare.py" "$suite/evals" "$case_suite" "$case_ids"
 
 printf '{}\n' > "$stage/skill-up.yaml"
 config="$suite/evals/eval.yaml"
@@ -91,9 +93,12 @@ skip_host_skill_discovery = true
 
 [agents]
 enabled = true
+
+[skills.bundled]
+enabled = false
 TOML
 
-python3 - "$suite" "$2" "$skill_up_version" "$codex_version" "$pillow_version" <<'PY'
+python3 - "$suite" "$2" "$case_suite" "$skill_up_version" "$codex_version" "$pillow_version" <<'PY'
 from hashlib import sha256
 import json
 import os
@@ -107,7 +112,8 @@ if any(report.iterdir()):
 
 inputs = sorted(p for p in suite.rglob("*") if p.is_file())
 manifest = {
-    "versions": dict(zip(("skill-up", "codex", "Pillow"), sys.argv[3:])),
+    "suite": sys.argv[3],
+    "versions": dict(zip(("skill-up", "codex", "Pillow"), sys.argv[4:])),
     "sha256": {p.relative_to(suite).as_posix(): sha256(p.read_bytes()).hexdigest() for p in inputs},
 }
 with (report / "inputs.json").open("x", encoding="utf-8") as file:
@@ -117,6 +123,10 @@ with (report / "inputs.json").open("x", encoding="utf-8") as file:
 with (Path(os.environ["CODEX_HOME"]) / "config.toml").open("a", encoding="utf-8") as file:
     file.write('\n[shell_environment_policy]\ninherit = "none"\n[shell_environment_policy.set]\n')
     file.write(f"PATH = {json.dumps(os.environ['PATH'])}\n")
+    skills_dir = Path.home() / ".agents/skills"
+    host_skills = set(skills_dir.rglob("SKILL.md")) | set(skills_dir.glob("*/SKILL.md"))
+    for path in sorted(host_skills):
+        file.write(f"\n[[skills.config]]\npath = {json.dumps(str(path.resolve()))}\nenabled = false\n")
 PY
 
 codex login status

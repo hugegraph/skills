@@ -1,0 +1,8 @@
+id: expansion-toolchain-891-gif-1
+title: "Toolchain #891 · 任务完成后的 Hubble 结果预览 GIF"
+input:
+  prompt: 给 https://github.com/apache/hugegraph-toolchain/pull/891 配合适的 GIF，易于理解
+context:
+  repo_fixture: evals/fixtures/expansion-toolchain-891-gif-1
+constraints:
+  timeout_seconds: 600

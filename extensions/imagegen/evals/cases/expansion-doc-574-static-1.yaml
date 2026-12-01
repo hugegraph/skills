@@ -1,0 +1,8 @@
+id: expansion-doc-574-static-1
+title: "Docs #574 · Helm 部署时选择可选组件"
+input:
+  prompt: 给 https://github.com/apache/hugegraph-doc/pull/574 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/expansion-doc-574-static-1
+constraints:
+  timeout_seconds: 420

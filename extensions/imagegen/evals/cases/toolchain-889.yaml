@@ -1,0 +1,8 @@
+id: toolchain-889
+title: Hubble 任务 ID 静态图
+input:
+  prompt: 给 https://github.com/apache/hugegraph-toolchain/pull/889 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/toolchain-889
+constraints:
+  timeout_seconds: 420

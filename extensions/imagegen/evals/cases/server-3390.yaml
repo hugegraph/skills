@@ -1,0 +1,8 @@
+id: server-3390
+title: 缓冲区扩容静态对照
+input:
+  prompt: 给 https://github.com/apache/hugegraph/pull/3390 配张图，讲清楚序列化缓冲区怎么扩容。
+context:
+  repo_fixture: evals/fixtures/server-3390
+constraints:
+  timeout_seconds: 420

@@ -1,0 +1,8 @@
+id: computer-369-static-2
+title: "Computer #369 · 静态图 · 第 2 次"
+input:
+  prompt: 给 https://github.com/apache/hugegraph-computer/pull/369 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/computer-369-static-2
+constraints:
+  timeout_seconds: 420

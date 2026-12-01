@@ -1,0 +1,8 @@
+id: server-3402-static-1
+title: "Server #3402 · 静态图"
+input:
+  prompt: 给 https://github.com/apache/hugegraph/pull/3402 配一下合适的图，易于理解
+context:
+  repo_fixture: evals/fixtures/server-3402-static-1
+constraints:
+  timeout_seconds: 420

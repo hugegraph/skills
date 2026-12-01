@@ -1,0 +1,8 @@
+id: expansion-server-3481-gif-1
+title: "Server #3481 · DDL 后的跨 Server 缓存更新 GIF"
+input:
+  prompt: 给 https://github.com/apache/hugegraph/pull/3481 配合适的 GIF，易于理解
+context:
+  repo_fixture: evals/fixtures/expansion-server-3481-gif-1
+constraints:
+  timeout_seconds: 600
