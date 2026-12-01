@@ -59,13 +59,13 @@ def check_local_skills(skills, root, source)
   end
 end
 
-def check_judge(judge, root, source)
-  return unless judge
-
-  local_path(root, judge['script_path'], source) if judge['type'] == 'script'
-  check_local_skills(judge['skills'], root, source)
-  Array(judge.dig('context', 'attachments')).each do |attachment|
-    local_path(root, attachment['path'], source)
+def check_judges(config, root, source)
+  [config['judge'], *Array(config['judges'])].compact.each do |judge|
+    local_path(root, judge['script_path'], source) if judge['type'] == 'script'
+    check_local_skills(judge['skills'], root, source)
+    Array(judge.dig('context', 'attachments')).each do |attachment|
+      local_path(root, attachment['path'], source)
+    end
   end
 end
 
@@ -79,7 +79,7 @@ def validate_skill(path)
     config = read_yaml(file)
     abort "#{file} 必须启用 benchmark.enabled" unless config.dig('benchmark', 'enabled') == true
     check_local_skills(config['skills'], root, file)
-    check_judge(config['judge'], root, file)
+    check_judges(config, root, file)
     config.dig('cases', 'files').each do |reference|
       case_file = local_path(root, reference, file)
       test_case = read_yaml(case_file)
@@ -87,7 +87,7 @@ def validate_skill(path)
       diff = test_case.dig('context', 'git', 'apply_diff')
       local_path(root, fixture, case_file, directory: true) if fixture
       local_path(root, diff, case_file) if diff
-      check_judge(test_case['judge'], root, case_file)
+      check_judges(test_case, root, case_file)
     end
   end
 end

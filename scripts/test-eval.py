@@ -18,6 +18,11 @@ CASE = """id: example
 title: Example
 input: {prompt: Describe the change.}
 """
+GROUPED_JUDGE = """judges:
+  - id: functional
+    type: script
+    script_path: evals/missing-grouped-judge.py
+"""
 
 
 def main():
@@ -30,18 +35,24 @@ def main():
         case = skill / "evals/cases/example.yaml"
         case.parent.mkdir(parents=True)
         (skill / "SKILL.md").write_text("---\nname: example\ndescription: Example skill.\n---\n", encoding="utf-8")
-        (skill / "evals/eval.yaml").write_text(CONFIG, encoding="utf-8")
+        config = skill / "evals/eval.yaml"
+        config.write_text(CONFIG, encoding="utf-8")
         case.write_text(CASE, encoding="utf-8")
         subprocess.run([launcher, "validate", "./skills/example/"], check=True)
 
         for fragment, missing in (
             ("context: {repo_fixture: evals/missing-fixture}\n", "evals/missing-fixture"),
             ("judge: {type: script, script_path: evals/missing-judge.py}\n", "evals/missing-judge.py"),
+            (GROUPED_JUDGE, "evals/missing-grouped-judge.py"),
         ):
             case.write_text(CASE + fragment, encoding="utf-8")
             expect_failure([launcher, "validate", "skills/example"], missing)
 
         case.write_text(CASE, encoding="utf-8")
+        config.write_text(CONFIG + GROUPED_JUDGE, encoding="utf-8")
+        expect_failure([launcher, "validate", "skills/example"], "evals/missing-grouped-judge.py")
+        config.write_text(CONFIG, encoding="utf-8")
+
         extension = root / "extensions/missing"
         extension.mkdir(parents=True)
         expect_failure([launcher, "validate"], "extensions/missing/evals/run.sh")
