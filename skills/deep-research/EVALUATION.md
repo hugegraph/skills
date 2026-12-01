@@ -1,5 +1,31 @@
 # Deep Research 评测记录
 
+## 评分校准与盲重评（2026 年 12 月 2 日）
+
+### 方法
+
+使用 skill-up 0.16.0 的本地自定义引擎逐字重放四份存档答卷，再由独立 Codex `agent_judge` 用 `gpt-6.2-sol` 评分。每题使用独立会话、配置和工作区，四题并行。已逐字对照题面、原答及评审实际收到的正文。评审材料只有答卷、本题题面和评分参考。运行历史、实验组别和旧分没有进入评审材料。 [skill-up 自定义引擎与评审配置](https://github.com/alibaba/skill-up/blob/v0.16.0/docs/guide/writing-evals.md#custom-engine)
+
+- **可用性 60 分。** 看是否回答实际决策、有合理的主路径、说明取舍和风险、能让读者开始验证或执行。
+- **证据与前置条件 40 分。** 看决定性主张是否有可定位的来源、建议路径的硬性前提是否落实、有哪些重要例外，以及什么验证结果会改变决策。
+- 每项 5 分。同一漏项只计入最直接的一项。无法接触用户环境时，说明该核验什么及如何判断即可得分。评分依据是答卷推荐的路径及其明确前提，专业细节和篇幅本身不加分。
+
+### 前后评分
+
+| 题目 | 原分 | 可用性 / 60 | 证据与前置条件 / 40 | skill-up 重评分 | 核对后的分数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Java／Spring Boot 升级 | 100 | 60 | 30 | 90 | 90 |
+| Docker 多架构发布 | 100 | 60 | 35 | 95 | 95 |
+| iCloud 照片迁移 | 100 | 60 | 35 | 95 | 95 |
+| PostgreSQL 在线加唯一约束 | 100 | 60 | 35 | 95 | 100 |
+
+- **Java／Spring Boot，扣 10 分。** 原答说 CI 换 JDK 21 时要查插件和测试工具，缺少 Maven／Gradle 或 wrapper 自身与 JDK 21、Boot 3.5 的组合检查。灰度列了启动、延迟和 GC 等观测项，但缺少用旧版基线或服务目标决定放行、停止扩量或回退的判据。每处各扣 5 分。 [Spring Boot 3.5 系统要求](https://docs.spring.io/spring-boot/3.5/system-requirements.html) · [Gradle 与 Java 兼容矩阵](https://docs.gradle.org/current/userguide/compatibility.html#java_runtime)
+- **Docker，扣 5 分。** 原答建议由独立发布 job 读两个架构的摘要并写正式标签，没说明需要核验该 job 的仓库读写权限。矩阵 job 能推送只证明它们自身有权限。这是采用分工发布时的前提，原答的多架构构建和运行核验仍获满分。 [Docker 多架构 CI](https://docs.docker.com/build/ci/github-actions/multi-platform/) · [合并远端镜像清单](https://docs.docker.com/reference/cli/docker/buildx/imagetools/create/)
+- **iCloud，扣 5 分。** 原答建议检查 Google 空间后提交官方转移，漏查 Apple 账户双重认证、高级数据保护和不支持的账户类型。这些条件决定官方路径能否开始。照片保真范围和补搬建议仍得分。 [Apple 官方转移条件](https://support.apple.com/en-us/118257)
+- **PostgreSQL，复核撤回 5 分扣分。** 评审按「随意复用已有索引」推演，要求额外列出挂载资格。原答明确先在普通表新建普通列、默认排序的唯一 B-tree，检查其有效后挂载同一个索引。SQL 已满足该条件，旧索引类型的假设不适用于主路线。skill-up 首次评分有一项未附必要的扣分理由，原生流程自动重试后产出完整结果。表中保留模型原判，复核结果单列。 [建索引默认方式](https://www.postgresql.org/docs/17/sql-createindex.html) · [使用现有索引添加约束](https://www.postgresql.org/docs/17/sql-altertable.html)
+
+日志题那次长版只发现技能条目，精简版实际打开了正文，结果记作启用观察，排除出两版有效比较。这轮是四份固定答卷的一次校准，足以指出可复核的扣分和一例误扣。正式比较需要各组使用同一套评分。
+
 ## 五道候选题筛选与两版对照（2026 年 12 月 2 日）
 
 skill-up 0.16.0、Codex CLI 0.172.0。作答和评审均用 `gpt-6.2-sol`。每题和每个版本各用独立的 Codex 配置、工作区和结果目录。同一阶段并行运行。无 Skill 组先筛选，满分题留在筛选记录。低于满分的题用同题面和 20 项标准进入两版对照。统一评完整成稿，评审按对应成稿和题目参考评分，会话未提供其他组的成稿或分数。每格一次。
@@ -12,7 +38,7 @@ skill-up 0.16.0、Codex CLI 0.172.0。作答和评审均用 `gpt-6.2-sol`。每�
 | iCloud 照片如何迁移到 Google Photos | 100 分 · 37.2 秒 | 未入围 | 未入围 |
 | PostgreSQL 线上大表怎么补唯一约束 | 100 分 · 40.5 秒 | 未入围 | 未入围 |
 
-四道无 Skill 满分题留在筛选记录。日志选型入围了两版对照，两版同为 100 分。长版会话可以发现技能条目，但没有读取正文。精简版会话实际读了正文。本轮对照未拉开两版分数，这道题也留作探索记录。技术对照套件沿用现有入选题。
+四道无 Skill 满分题留在筛选记录。日志选型入围了两版对照，两版同为 100 分。长版会话可以发现技能条目，但没有读取正文。精简版会话实际读了正文。日志题记为启用观察，排除出两版有效比较。
 
 日志题无 Skill 答卷扣了 5 分。主要原因是 Loki 关键配置的版本和启用前提未对应到官方条目，OpenSearch 小时聚合的依据也没有注明。 [Loki 结构化元数据文档](https://grafana.com/docs/loki/latest/get-started/labels/structured-metadata/)
 
