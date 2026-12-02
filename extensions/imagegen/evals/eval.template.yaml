@@ -11,7 +11,7 @@ cases:
   files: []
   parallelism: 2
   defaults:
-    collect_artifacts: ["output/*.png", "output/*.gif"]
+    collect_artifacts: ["output/*.[pP][nN][gG]", "output/*.[gG][iI][fF]"]
     expect:
       exit_code: 0
 judge:

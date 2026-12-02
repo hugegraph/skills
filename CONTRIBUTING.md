@@ -10,7 +10,17 @@
 
 ## 评测约定
 
-- 每个独立 Skill 在 `evals/eval.yaml` 提供可复跑的 with Skill / without Skill 对照，并设置 `benchmark.enabled: true`。用同一提示、输入、引擎和评分规则，基线用自然任务提示，避免把 Skill 名和工作流步骤写进题目。
-- 先做少量有区分度的案例。用固定样本和可核对的结果、来源或产物作为断言。涉及联网、运行时或复杂语义时，再用真实案例人工抽查，记录边界和有无收益。
-- 仓库使用 [.skill-up-version](.skill-up-version) 固定 skill-up 版本。本地复测与 CI 使用同一版本。PR 自动运行 `skill-up validate`，模型评测由有可用引擎的维护者本地手动运行。新增 Skill 或改动行为时，PR 写清运行的版本、两组结果、意外差异和未验证项。评测报告留摘要或可公开的证据链接，原始会话保存在运行环境。
-- 扩展没有单独安装入口时，对照宿主技能启用扩展前后的相同请求，至少写明怎么复跑、检查什么以及已知限制。
+各条目在自己的 `evals/` 目录维护用例、样本和判据。仓库用 [`skill-up.lock`](skill-up.lock) 锁定 CLI 版本和 CI 下载校验值。仓库级入口需要 Ruby，条目的额外运行依赖以各自的复跑说明为准。各条目也可使用自己的入口单独运行。
+
+```sh
+scripts/eval list
+scripts/eval validate
+scripts/eval validate skills/deep-research
+scripts/eval run skills/deep-research --suite technical
+```
+
+- 独立 Skill 在 `evals/eval.yaml` 提供默认对照。独立 Skill 的每套 YAML 配置均使用 `benchmark.enabled: true`。要运行额外套件，把 `--suite <名称>` 放在条目名称之后、skill-up 参数之前。
+- 优先选少量能区分效果的固定用例。对照组使用相同的提示、输入、引擎和判据，仅切换待评测的 Skill。提示按真实用户的方式写，避免写入 Skill 名和操作步骤。
+- 扩展提供 `evals/run.sh --validate`，使用本地数据准备并校验配置，真实评测的参数和宿主依赖由扩展自己声明。评估扩展收益时，固定宿主和评测输入，只切换扩展。有需要时再用真实样本做人工对照。
+- PR CI 调用同一个 `scripts/eval validate`。独立 Skill 使用原生校验，并检查用例文件、仓库夹具、Git 补丁、本地 Skill、判定脚本和判定附件的路径。扩展负责校验自己的输入。此步骤无需模型凭据、补丁下载或真实评测。
+- 涉及模型、联网或人工判断的评测由维护者单独运行。PR 记录运行版本、结果、差异及验证范围，公开报告使用摘要或可分享的证据链接。

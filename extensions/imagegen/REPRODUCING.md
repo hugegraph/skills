@@ -2,9 +2,17 @@
 
 评测目录包含此前跑过的 30 个公开 PR 用例，其中 25 例静态图、5 例 GIF。快速回归只选其中的 #880 和 #3418，便于集中检查中文排版、状态标注和循环。每个用例仅使用一句自然请求。固定补丁、技能选择、交付位置和格式要求由评测环境准备。
 
+## 离线校验
+
+安装仓库根目录 [`skill-up.lock`](../../skill-up.lock) 指定的版本，再用 Python 3 和 Ruby 运行下面的命令。校验覆盖完整 30 例，包括清单、用例 ID、夹具路径、判定脚本和生成的配置。此步骤能离线运行，无需安装宿主 `imagegen` 或登录 Codex。
+
+```sh
+bash extensions/imagegen/evals/run.sh --validate
+```
+
 ## 运行
 
-需要 `skill-up 0.16.0`、支持原生生图和子线程的 Codex CLI `0.172.0`、已登录的 Codex 文件凭据、可访问 GitHub 的 `gh`，以及 `python3` 可导入的 Pillow `12.2.0`。
+需要锁定版本的 `skill-up`、支持原生生图和子线程的 Codex CLI `0.172.0`、已登录的 Codex 文件凭据、可访问 GitHub 的 `gh`，以及 `python3` 可导入的 Pillow `12.2.0`。
 
 从仓库根目录执行，将 `imagegen_skill` 改为实际安装的 `imagegen` 目录，其中应有 `SKILL.md`。每次实跑使用一个新的报告目录。
 
@@ -15,7 +23,7 @@ imagegen_skill=/path/to/imagegen
 quick_results=$(mktemp -d)
 bash extensions/imagegen/evals/run.sh --suite quick "$imagegen_skill" "$quick_results"
 
-# 验证完整配置和选例，无需生图
+# 预览完整套件的选例，从 GitHub 获取固定补丁
 bash extensions/imagegen/evals/run.sh --suite full --dry-run "$imagegen_skill" "$(mktemp -d)"
 
 # 复跑全部 30 例，再查看生成的 PNG 和 GIF
@@ -30,7 +38,7 @@ find "$full_results" -path '*/outputs/workspace/output/*' -type f -print
 
 ## 复看产物
 
-自动检查每例的两份不同成品及其格式。GIF 另外检查帧数、帧内容、帧时长和无限循环标记。在实际展示宽度下，将成品用随机中性编号并排展示。GIF 在浏览器播放一整轮，再记录「优选」「差不多」或「均不合适」及理由，最后揭晓来源。
+自动检查每例的两份不同成品及其格式，并在运行结束后重新检查已归档的图像。GIF 另外检查帧数、帧内容、帧时长和无限循环标记。在实际展示宽度下，将成品用随机中性编号并排展示。GIF 在浏览器播放一整轮，再记录「优选」「差不多」或「均不合适」及理由，最后揭晓来源。
 
 | 快速回归样本 | 人工验收重点 |
 | --- | --- |

@@ -29,9 +29,8 @@ def check_gif(picture, path):
     return tuple(frames), picture.size
 
 
-def check(media):
+def check(media, output=Path("output")):
     decode = {"png": check_png, "gif": check_gif}[media]
-    output = Path("output")
     paths = sorted(path for path in output.glob("*") if path.suffix.lower() in {".png", ".gif"})
     if len(paths) != 2:
         raise ValueError(f"预期两份 {media.upper()} 成品，获得 {len(paths)} 份图像")
