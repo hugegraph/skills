@@ -19,4 +19,23 @@
 
 独立技能放在 [`skills/`](skills/README.md)，接入已有技能的扩展放在 [`extensions/`](extensions/)。
 
+### 新增一个 Skill
+
+在仓库根目录启动 Agent，复制下面的提示词，替换 Skill 名称、目录和任务目标。
+
+```text
+请在这个仓库新增「速蹬任务」Skill，目录用 skills/quick-task/，把一句话目标整理成按优先级排列、可以马上开始的待办清单。按 CONTRIBUTING.md 提供安装和调用示例，准备有无 Skill 的对照用例，并运行仓库校验。环境能调用评测模型时再跑对照，最后说明改动、实测结果和未验证项。
+```
+
+如果要引入已有的 Skill，在提示词里附上来源链接或本地路径，并说明哪些行为要保留。
+
+![新增 Skill 的流程，从描述目标到编写技能和评测、校验配置并提交 PR](assets/add-a-skill.png)
+
+<details>
+<summary>查看操作动图</summary>
+
+![从自然语言请求到新增独立 Skill、准备评测和提交 PR](assets/add-a-skill.gif)
+
+</details>
+
 [贡献说明与评测约定](CONTRIBUTING.md) · [Apache-2.0 许可](LICENSE)
