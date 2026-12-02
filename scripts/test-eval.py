@@ -39,6 +39,9 @@ def main():
         config.write_text(CONFIG, encoding="utf-8")
         case.write_text(CASE, encoding="utf-8")
         subprocess.run([launcher, "validate", "./skills/example/"], check=True)
+        (skill.parent / "alias").symlink_to(skill.name, target_is_directory=True)
+        subprocess.run([launcher, "validate", "skills/alias"], check=True)
+        subprocess.run([launcher, "run", "skills/alias", "--dry-run"], check=True)
 
         for fragment, missing in (
             ("context: {repo_fixture: evals/missing-fixture}\n", "evals/missing-fixture"),

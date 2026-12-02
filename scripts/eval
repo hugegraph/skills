@@ -132,7 +132,7 @@ begin
         _, suite = args.shift(2)
         abort USAGE unless suite&.match?(/\A[a-zA-Z0-9_-]+\z/)
       end
-      config = local_path(path, "evals/#{suite}.yaml", target)
+      config = local_path(File.realpath(path), "evals/#{suite}.yaml", target)
       exec('skill-up', 'run', config, *args)
     end
   else abort USAGE
